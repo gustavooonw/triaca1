@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventário de Switches</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🖥️ Inventário de Switches</h1>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hostname</th>
+                        <th>Endereço IP</th>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Imobilizado</th>
+                        <th>Última Atualização</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela-dados">
+                    <tr><td colspan="6" style="text-align:center;">Carregando dados...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function carregarInventario() {
+            const tableBody = document.getElementById('tabela-dados');
+            try {
+                const response = await fetch('http://localhost:3000/api/switches');
+                const dados = await response.json();
+
+                tableBody.innerHTML = '';
+
+                dados.forEach(sw => {
+                    const dataObj = new Date(sw.DATA);
+                    const dataFormatada = dataObj.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+                    
+                    const linha = `
+                        <tr>
+                            <td><strong>${sw.HOSTNAME}</strong></td>
+                            <td>${sw.IP_ADDRESS}</td>
+                            <td>${sw.MARCA}</td>
+                            <td>${sw.MODELO}</td>
+                            <td>${sw.IMOBILIZADO}</td>
+                            <td>${dataFormatada} às ${sw.HORA}</td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += linha;
+                });
+            } catch (error) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Falha ao carregar. Verifique se o servidor (server.js) está rodando.</td></tr>';
+            }
+        }
+        carregarInventario();
+    </script>
+</body>
+</html>
